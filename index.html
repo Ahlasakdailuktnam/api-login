@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Laravel Auth</title>
+</head>
+
+<body>
+
+    <h1>Laravel Secure Login</h1>
+
+    <input type="email" id="email" placeholder="Email">
+    <br><br>
+
+    <input type="password" id="password" placeholder="Password">
+    <br><br>
+
+    <button onclick="login()">Login</button>
+
+    <hr>
+
+    <button onclick="profile()">Profile</button>
+
+    <button onclick="admin()">Admin</button>
+
+    <script>
+
+        // LOGIN
+        async function login() {
+
+            try {
+
+                const response = await fetch('http://127.0.0.1:8000/api/login', {
+
+                    method: 'POST',
+
+                    headers: {
+
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+
+                    },
+
+                    body: JSON.stringify({
+
+                        email: document.getElementById('email').value,
+
+                        password: document.getElementById('password').value
+
+                    })
+
+                });
+
+                const data = await response.json();
+
+                console.log(data);
+
+                if (response.ok) {
+
+                    // SAVE TOKEN
+                    localStorage.setItem('token', data.token);
+
+                    alert('Login Success');
+
+                } else {
+
+                    alert(data.message);
+
+                }
+
+            } catch (error) {
+
+                console.log(error);
+
+                alert('Login Error');
+
+            }
+
+        }
+
+        // PROFILE
+        async function profile() {
+
+            try {
+
+                // GET TOKEN
+                const token = localStorage.getItem('token');
+
+                console.log(token);
+
+                const response = await fetch('http://127.0.0.1:8000/api/profile', {
+
+                    method: 'GET',
+
+                    headers: {
+
+                        'Authorization': `Bearer ${token}`,
+                        'Accept': 'application/json'
+
+                    }
+
+                });
+
+                // HANDLE 401
+                if (response.status === 401) {
+
+                    alert('Unauthorized. Please login again.');
+
+                    return;
+                }
+
+                const data = await response.json();
+
+                console.log(data);
+
+                alert(JSON.stringify(data));
+
+            } catch (error) {
+
+                console.log(error);
+
+                alert('Profile Error');
+
+            }
+
+        }
+
+        // ADMIN
+        async function admin() {
+
+            try {
+
+                const token = localStorage.getItem('token');
+
+                console.log(token);
+
+                const response = await fetch('http://127.0.0.1:8000/api/admin-dashboard', {
+
+                    method: 'GET',
+
+                    headers: {
+
+                        'Authorization': `Bearer ${token}`,
+                        'Accept': 'application/json'
+
+                    }
+
+                });
+
+                if (response.status === 401) {
+
+                    alert('Unauthorized');
+
+                    return;
+                }
+
+                const data = await response.json();
+
+                console.log(data);
+
+                alert(JSON.stringify(data));
+
+            } catch (error) {
+
+                console.log(error);
+
+                alert('Admin Error');
+
+            }
+
+        }
+
+    </script>
+
+</body>
+
+</html>
